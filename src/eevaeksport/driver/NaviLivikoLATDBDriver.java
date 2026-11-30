@@ -442,7 +442,7 @@ public class NaviLivikoLATDBDriver extends AbstractDBDriver implements BulkUpdat
     		          
     		             
     		             if(seis > 0 && usedProds.contains(kood) ){
-    		            	 if(ladu.equals("SMART-H")) {
+    		            	 if(ladu.equals("VT")) {
     		                     products.append(kood +  ";");
         		                 products.append(" ;");
         		                 products.append(getParent().getNF().format(seis) + "; \n"); 
@@ -1375,7 +1375,7 @@ tm.put("X-TEGEVUSED Kontor", c1);
   	            double	seis = rs.getDouble("kogus");
   	          String ladu  =rs.getString("ladu").trim();
   	          
-  	          if(ladu.equals("SMART-H")) {
+  	          if(ladu.equals("VT")) {
   	           	ladutr.put(toode, seis + "");
   	          }
   	       
@@ -1418,9 +1418,9 @@ tm.put("X-TEGEVUSED Kontor", c1);
             Product prod = new Product(id);
          	String name = rs.getString("nimi").trim();
 //         	double netto = rs.getDouble("netto");
-         	String namesort = name;
+         	String namesort =  name;
          	int namelen = name.length();
-         	name =   Converter.firstToUpperCase(name);
+         	name =  id + " " +  Converter.firstToUpperCase(name);
          
          	
          	
@@ -1473,7 +1473,7 @@ tm.put("X-TEGEVUSED Kontor", c1);
                  if (ean != null &&ean.trim().length()>3){
                    prod.setEAN(ean.trim());
                   // eanprods.put(ean.trim(), prod.getID());
-                   name = name + " " + ean.substring(ean.length()-4) + " ";
+                 //  name = name + " " + ean.substring(ean.length()-4) + " ";
                  }
         
 
@@ -1482,12 +1482,17 @@ tm.put("X-TEGEVUSED Kontor", c1);
                      if(status.equals("uudistoode")) {
                     	 prod.setStatusNew("1");
                      }
+                     if(status.equals("Sale")) {
+                    	 prod.setStatusDiscount("1");
+                     }
                      
-                     
-                     if(status.equals("lõpumüük")) {
+                     if(status.equals("Sell-out")) {
                     	 prod.setStatusSellout("1");
                      }
-                	
+                     
+                     if(status.equals("Focus")) {
+                    	 prod.setStatusTop("1");
+                     }
                  }
                  
                  

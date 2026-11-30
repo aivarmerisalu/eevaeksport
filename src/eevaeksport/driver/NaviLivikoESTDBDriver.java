@@ -369,7 +369,7 @@ public class NaviLivikoESTDBDriver extends AbstractDBDriver implements BulkUpdat
 			String  cmd = " select * from CustomerFixedAssortments ";
   		
   		         if (isDebug()) System.out.println(cmd);
-  		         StringBuffer products = new StringBuffer();
+  		      
   		      
   		        	 Connection con = getNewConnection2();
   		           Statement st = con.createStatement();
