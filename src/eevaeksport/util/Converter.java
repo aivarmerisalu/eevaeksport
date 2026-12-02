@@ -3694,14 +3694,6 @@ public class Converter {
 								rida = i;
 								System.out.println("rida2 " + rida + " algus");
 						     }
-							if(ean.contains("Jaama")) {
-								//alg = a;
-								//System.out.println("rida1 " + rida + " algus " + alg);
-						     }
-							if(ean.contains("Turba")) {
-							//	alg = a;
-								//System.out.println("rida1 " + rida + " algus " + alg);
-						     }
 						   }
 						 }}
 						
@@ -3718,7 +3710,7 @@ public class Converter {
 								if(ean.contains("EAN")) {
 									rida = i;
 								 }
-								if(ean.contains("Rõõmu") || ean.contains("Jaama") || ean.contains("Turba")) {
+								if( ean.contains("Rõõm") || ean.contains("Jaama") || ean.contains("Turba")) {
 									alg = a;
 									break;
 								 }

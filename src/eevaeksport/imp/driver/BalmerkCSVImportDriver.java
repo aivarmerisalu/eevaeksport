@@ -8,6 +8,7 @@ package eevaeksport.imp.driver;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
+import java.io.File;
 import java.io.FileOutputStream;
 import java.io.FileReader;
 import java.io.IOException;
@@ -74,7 +75,31 @@ public class BalmerkCSVImportDriver
     catch (Exception e) {
       parent.showError(e);
     }
+    loadSignatures();
   }
+  
+
+	private Vector signatures = new Vector();
+	
+	private void loadSignatures(){
+		
+try{		
+		File f = new File("signatures.vec");
+		Calendar ss = Calendar.getInstance();
+		
+		if (f.exists() && f.lastModified() < ss.getTimeInMillis() - 3600000) {// kui on yle tunni vana siis maha 
+			f.delete();
+			signatures = new Vector();
+		} else {
+			signatures = (Vector) Converter.readObject("signatures.vec");
+		}
+
+		
+	} catch (Exception e) {
+		signatures = new Vector();
+	}
+
+	}
 
 
   public String identifyCustomer(String id,String regnr) throws SQLException {
@@ -290,7 +315,9 @@ public class BalmerkCSVImportDriver
   
   
   public void makeOrder(Order order) throws SQLException{
-
+	  if (signatures == null){
+	   	   signatures = new Vector();
+	      }
 	  counter = 0;
 	  
 	  if(!order.getCompany().equals("OTHERSTUFF")){
@@ -334,15 +361,30 @@ public class BalmerkCSVImportDriver
 	  		 	 			tagastus = false;
 	  		 	 		}
 	  		 	 	 } 
+	  		 	 	 
+	  		 	  String signature = order.getSignature();
+	  			  if(signatures.contains(signature)){
+	  				  this.troubles.append( "REPRETATING ORDER agent :" + order.getAgent() + " customer :" + order.getCompany()) ;
+	  				    		  
+	  			  }else{
+	  			
 	      		    
 	 		 makeOutputTelema(ord,tagastus, repr);
+	 		signatures.add(signature);
+	  			  }
 	    }
 	    
 	  }else{
 		  counter = order.getOrderLines().size();
 	  }
 		
-	 
+
+	   try {
+			Converter.saveObject(signatures, "signatures.vec");
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+	  
     //  makeOutput(order);
       setNumAddedLines(counter);
   }
@@ -350,6 +392,7 @@ public class BalmerkCSVImportDriver
    private HashMap vanaUusKood = null;
     private HashMap eans = null;
     private HashMap prodnames = null;
+    public StringBuffer troubles = new StringBuffer();
     
     private void makeEans() throws Exception{
   	 

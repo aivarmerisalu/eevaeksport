@@ -59,6 +59,7 @@ public class AvalloneDBDriver extends AbstractDBDriver implements BulkUpdater,Di
      * Constructor declarationgetcustomerpr
      * 
      *
+     *shark
      *
      * @param parent
      *
@@ -1236,7 +1237,8 @@ public class AvalloneDBDriver extends AbstractDBDriver implements BulkUpdater,Di
 		
 
 		        try {
-		            URL url = new URL("https://sharks.pw/avallone/wp-json/eeva/v1/products-batch");
+		            URL url = new URL("https://avallone.ee/wp-json/eeva/v1/products-batch");
+		            
 		            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
 
 		            // Pärimismeetod ja päised
@@ -1245,6 +1247,7 @@ public class AvalloneDBDriver extends AbstractDBDriver implements BulkUpdater,Di
 		            conn.setRequestProperty("X-Eeva-Secret", getParent().getProps().getProperty("api.pass"));
 		            conn.setDoOutput(true);
 
+		            
 
 		            // Andmete saatmine
 		            try (OutputStream os = conn.getOutputStream()) {

@@ -615,6 +615,26 @@ private Product getProd(String toode){
  }
  
  
+
+ 
+ public static String annaVaartusIndeksigaTagastus(String tekst) {
+     if (tekst == null) {
+         return null;
+     }
+     
+     Pattern muster = Pattern.compile(":\\s*([0-9]+(?:\\.[0-9]+)?)");
+     Matcher leidja = muster.matcher(tekst);
+
+     String latestValue = null;
+     while (leidja.find()) {
+         latestValue = leidja.group(1);
+     }
+     
+     return latestValue; // Kui nii mitmendat väärtust tekstis polnud
+ }
+ 
+ 
+ 
  private String getAgentSHM(String ag) {
 	 String out = null;
 	  String cmd = "Select dlvmodeid as mode from  dbo.EPASAULE_AGENTS where   BackOfficeId ='" + ag + "'" ;
@@ -799,7 +819,7 @@ private Product getProd(String toode){
                 
 	        
 	        	   kogus = -1 * kogus;
-	        	    String priceorig = annaVaartusIndeksiga(inff,linenum);
+	        	    String priceorig = annaVaartusIndeksigaTagastus(inff);
 		               if(priceorig != null) {
 		            	   try {
 		            	   price = Double.parseDouble(priceorig);

@@ -1077,6 +1077,9 @@ System.out.println("PriceMatrix " + lines.size());
 			getParent().showError(e);
 		}
 
+		 if(products.size() == 0) {
+			 System.exit(0);
+		 }
 		return products;
 	}
 	

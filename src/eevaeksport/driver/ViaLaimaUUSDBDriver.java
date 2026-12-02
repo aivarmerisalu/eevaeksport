@@ -2977,7 +2977,10 @@ File f = new File(this.getExcelDir() + "Partnerid.xls");
 						 if ("22".equals(getParent().getProps().getProperty("stockcode"))) {
 						 	prod.setName( Converter.enCodeEst(id.substring(0,2) + " " + name));	
 						 	
-						 } else if ("TB".equals(getParent().getProps().getProperty("stockcode"))) {
+						 } else if ("MO".equals(getParent().getProps().getProperty("stockcode"))) {
+							 	prod.setName( Converter.enCodeEst( name + " " + id));	
+							 	
+							 } else if ("TB".equals(getParent().getProps().getProperty("stockcode"))) {
 					
 							 int ind = name.indexOf("pant ");
 							 if(ind != -1) {

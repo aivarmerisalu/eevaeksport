@@ -1807,7 +1807,7 @@ public class EugestaLATDBDriver extends AbstractDBDriver  implements Manager,Pro
 	        LocalDate today = LocalDate.now();
 
 	        HashMap<String, Integer> customerDeliveries = new HashMap<String, Integer>();
-	        String aaa = "SELECT AgentBackofficeID as kood , ClientBackofficeID as klient, route , secondary as mainagent from  dbo.EPASAULE_AGENTS_CLIENTS " ;
+	        String aaa = "SELECT AgentBackofficeID as kood , ClientBackofficeID as klient, route , secondary as mainagent from  dbo.EPASAULE_AGENTS_CLIENTS where route != ''" ;
       		try {
 	    	   Connection con = this.getNewConnection();
 	    	 
@@ -1851,7 +1851,10 @@ public class EugestaLATDBDriver extends AbstractDBDriver  implements Manager,Pro
 	            customerDeliveries.put(klient, done + remaining);
 	            customerDeliveries.put(klient+"rem", remaining);
 	            
-	          //  System.out.println(name + " -> done: " + done + ", remaining: " + remaining);
+	        //    if(klient.equals("17302P")) {
+	          //    System.out.println(klient + " -> done: " + done + ", remaining: " + remaining + " "+ pattern);
+	            //}
+	            
 	        }
 	    	  
       		} catch(Exception e) {e.printStackTrace();}
@@ -2229,7 +2232,20 @@ public class EugestaLATDBDriver extends AbstractDBDriver  implements Manager,Pro
     	       	              stmt.close();
     	       		
     	       	
-    	
+    	       	       	HashSet<String> nobases = new HashSet<String>();
+    	       	    	
+    	           	 String cmd44 = "  select groupid from EPASAULE_PRICE_GROUPS where EG_NOBASEPRICE = 1"; 
+    	           	 		
+    	           	 
+    	           	           stmt = con.createStatement();
+    	                       rs1 = stmt.executeQuery(cmd44);
+    	                            while(rs1.next()){
+    	                              String aa = rs1.getString("groupid").trim();
+    	                               nobases.add(aa);
+    	                            }
+    	                           rs1.close();
+    	                           stmt.close();
+    	           	
     	
       	
     	TreeMap<String,Double> debts = new TreeMap<String ,Double>();
@@ -2331,15 +2347,16 @@ public class EugestaLATDBDriver extends AbstractDBDriver  implements Manager,Pro
 
         String pricegroup = rs.getString("pricegroup");
         if(pricegroup != null && pricegroup.trim().length()>0){
-        	
-      // if(!pricegroup.trim().equals("BASE")) {
-    	   
-         if(cust.getGroup() != null && cust.getGroup().trim().length() > 0) {
-        	 cust.setGroup(cust.getGroup() + "|" +pricegroup.trim());
-         } else {
-        	 cust.setGroup(pricegroup.trim());
-         }
-       //}
+        	pricegroup = pricegroup.trim();
+        	if(!nobases.contains(pricegroup) && !pricegroup.equals("BASE")) {
+        		pricegroup = pricegroup + "|BASE";
+        	}
+       
+        	if(cust.getGroup() != null && cust.getGroup().trim().length() > 0) {
+        	  cust.setGroup(cust.getGroup() + "|" +pricegroup);
+             } else {
+        	  cust.setGroup(pricegroup);
+             }
          
         } 
         
