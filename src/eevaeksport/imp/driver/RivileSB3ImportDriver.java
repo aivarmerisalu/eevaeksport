@@ -132,9 +132,14 @@ private HashMap pants = null;
 		  return "087";
 	  }
 
-	  if(toode.equals("400210301021")) {
+	  if(toode.equals("400210301021") || toode.equals("400587321002")) {
 		  return "033";
 	  }
+	  
+	  if(toode.equals("400210327340")) {
+		  return "034";
+	  }
+
 	  
 	  if(pants == null) {
 		  pants = new HashMap();

@@ -744,13 +744,23 @@ public class EugestaLATDBDriver extends AbstractDBDriver  implements Manager,Pro
 		           
                    HashSet local = new HashSet(); 
 		           String ags =   sortags.get("SUGGED");
-		           
+		           HashSet noGoSet = new HashSet(); 
+			           
 		           while (rs.next()) {
 
 			             String prodID = rs.getString("ItemID").trim();
 			             if(usedProds.contains(prodID)){
-								result.append( " ;" + Converter.cleanLitLatEst("SUGGED; ;" + prodID + "; ; ; ; ;"+ags)+ "\n");
-								local.add(prodID);
+			            	 String sisse = " ;" + Converter.cleanLitLatEst("SUGGED; ;" + prodID + "; ; ; ; ;"+ags);
+			            	 if(!result.toString().contains(sisse)) {
+								result.append( sisse+ "\n");
+			            	 }
+								if(!local.contains(prodID)) {
+								  local.add(prodID);
+								}
+								if(!noGoSet.contains(prodID)) {
+									noGoSet.add(prodID);
+									}
+								
 			 				}
 				   }
 		           rs.close();
@@ -767,6 +777,9 @@ public class EugestaLATDBDriver extends AbstractDBDriver  implements Manager,Pro
 			             String prodID = rs.getString("ItemID").trim();
 			            if(!local.contains(prodID)){
 								result.append( " ;" + Converter.cleanLitLatEst("PROMOSTUFF; ;" + prodID + "; ; ; ; ;"+ags)+ "\n");
+								if(!noGoSet.contains(prodID)) {
+									noGoSet.add(prodID);
+									}
 							}
 		           }
 		           rs.close();
@@ -784,7 +797,9 @@ public class EugestaLATDBDriver extends AbstractDBDriver  implements Manager,Pro
  		             while (rs.next()) {
 			             String prodID = rs.getString("ItemID").trim();
 			             String custID = rs.getString("custID").trim();
+			                 if(!noGoSet.contains(prodID)) {
 								result.append(custID + "; ; ;" + prodID + "; ; ; ; ;" + ags + "\n");
+			                  }
 				           }
 		           rs.close();
 
@@ -841,7 +856,7 @@ public class EugestaLATDBDriver extends AbstractDBDriver  implements Manager,Pro
 		        	   }
 		           }
 		           
-		             if(usedProds.contains(prodID)){
+		             if(usedProds.contains(prodID)  && !noGoSet.contains(prodID) || must.trim().length() > 0) {
 							result.append( " ;" + Converter.cleanLitLatEst(sortid + "; ;" + prodID + ";" + must+ "; ; ; ;"+ags)+ "\n");
 		 				}
 				      }
@@ -2996,6 +3011,7 @@ private HashSet<String> inTT = null;
              		"  group by productBackofficeId,regionBackofficeId,bestBefore order by productBackofficeId,  (case when regionBackofficeId = '24EWC' then '24N' else regionBackofficeId end) desc,bestBefore";
         
 
+            		 String bypass = getParent().getProps().getProperty("filter.bypassgroup");
              
     if (isDebug()) System.out.println(cmd);
        if (isDebug()) System.out.println(cmd2);
@@ -3146,6 +3162,9 @@ boolean noopt = false;
          
          if(grps.get(grupp.trim()) != null) {
         	 String parent = grps.get(grupp.trim());
+        	 if(bypass.equals(parent)) {
+        		 prod.noOrder = true;
+        	 }
         	 prod.setGroup(parent);
         	 prod.setGroupSecond(parent + grupp.trim());
          }
