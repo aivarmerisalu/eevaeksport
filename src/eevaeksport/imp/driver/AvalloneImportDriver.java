@@ -358,7 +358,8 @@ public class AvalloneImportDriver
     	//price = line.getPrice();  
     	Double pr = getHind(toode);
     	disc = (1 - (line.getPrice()/pr)) *100;
-    	
+    	System.out.println("888 " + pr + " " + disc);
+    //	price = line.getPrice();
       }
       
       st.setInt(1, invID);

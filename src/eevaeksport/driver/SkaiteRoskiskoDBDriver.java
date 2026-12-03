@@ -15,6 +15,7 @@ import java.net.URL;
 import java.security.KeyStoreException;
 import java.sql.CallableStatement;
 import java.sql.Connection;
+import java.sql.Date;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -1373,6 +1374,7 @@ public class SkaiteRoskiskoDBDriver extends AbstractDBDriver implements BulkUpda
          		"WHERE\r\n" + 
          		"	NuolaiduSutartys.DataIki_Int >= GETDATE( ) \r\n" + 
          		"	AND NuolaiduInfoPrekes.DataIki_Int >= GETDATE( ) \r\n" + 
+         		
          		"	AND NuolaiduSutartys.ArAsortimentas <> 200001 \r\n" + 
          		"	AND NuolaiduInfoPrekes.KainaBePVM IS NOT NULL \r\n" + 
          		"	AND Prekes.Nenaudoti = '0' UNION\r\n" + 
@@ -1415,7 +1417,6 @@ public class SkaiteRoskiskoDBDriver extends AbstractDBDriver implements BulkUpda
 
          Statement st = null;
                     try {
-                      TreeMap prior = new TreeMap(); 
                  	   
                       Connection con = DriverManager.getConnection(url, getParent().getProps().getProperty("dsn.user"),
                               getParent().getProps().getProperty("dsn.pass"));
@@ -1424,8 +1425,10 @@ public class SkaiteRoskiskoDBDriver extends AbstractDBDriver implements BulkUpda
                       
                       //Baas hinnad
                       
-                      
-                      
+                      Calendar cal = Calendar.getInstance();
+                      cal.add(Calendar.DAY_OF_YEAR, -3);
+                      Date now = new Date(cal.getTimeInMillis());
+                     
                      ResultSet rs = st.executeQuery(sql);
 
                       while (rs.next()) {
@@ -1463,14 +1466,18 @@ public class SkaiteRoskiskoDBDriver extends AbstractDBDriver implements BulkUpda
                         }
                        
                          mline.setPrice(price);
-
+                      
+                      boolean goes = true;
                       if(prt == 1) {
+                    	  if(startD.before(now)) {
+                    		  goes = false;
+                    	  }
                      	 mline.setStartDate(Converter.getDDsMMMsYYYYString(startD));
                      	 mline.setEndDate(Converter.getDDsMMMsYYYYString(endD));
                       }
                       
                         
-                       if(prt != 3  && !ns_pavadinimas.equals("DPC")) {
+                       if(prt != 3  && !ns_pavadinimas.equals("DPC") && goes) {
                     	   matrixLines.add(mline);
                        }
                        if( ns_pavadinimas.equals("DPC")) {

@@ -1257,7 +1257,7 @@ public class AvalloneDBDriver extends AbstractDBDriver implements BulkUpdater,Di
 
 		            // Vastuse kood
 		            int responseCode = conn.getResponseCode();
-		            System.out.println("Vastuse kood: " + responseCode);
+		            System.out.println("Vastuse kood: " + responseCode + " " + conn.getResponseMessage());
 
 		            conn.disconnect();
 		        } catch (Exception e) {
