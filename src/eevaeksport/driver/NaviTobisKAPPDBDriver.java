@@ -303,16 +303,18 @@ public class NaviTobisKAPPDBDriver extends AbstractDBDriver implements BulkUpdat
               }
               prod.setPrice(0);
               prod.setUnit(rs.getString("unit").replaceAll("²", "x2"));
-              double buffer = 100.0;
+              double buffer = 10.0;
               double mb = rs.getDouble("buff");
-              if(mb > 0) {
-            	  mb = buffer;
+             
+              if(mb != 0) {
+            	 buffer = mb;
               }
                prod.setMeasure(buffer);
                tm.put(prod.getName(), prod);  
                       
               }
           
+        
       
         rs.close();
         stmt.close();

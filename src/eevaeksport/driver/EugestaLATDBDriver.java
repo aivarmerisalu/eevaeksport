@@ -87,6 +87,12 @@ public class EugestaLATDBDriver extends AbstractDBDriver  implements Manager,Pro
     pass = getParent().getProps().getProperty("rest.pass");
     rcompany = getParent().getProps().getProperty("rest.companyx");
     country = getParent().getProps().getProperty("country");
+    
+String sDate = getParent().getProps().getProperty("cycle.start.dd.mm.yyyy");
+if(sDate != null) {
+	  CYCLE_START = LocalDate.parse(sDate, FMT);
+}
+    
      }
   
   String user =  null;
@@ -766,19 +772,20 @@ public class EugestaLATDBDriver extends AbstractDBDriver  implements Manager,Pro
 		           rs.close();
 
 
-		           String sql2 = " 	select  productBackOfficeId as ItemID from dbo.EPASAULE_PROMOTIONOBJECTS_ND a  \r\n" + 
-		           		"    inner join dbo.EPASAULE_PROMO b on a.promotionBackOfficeId = b.promotionBackOfficeId \r\n" + 
-		           		"    where a.nextdelivery between [date from] and [date to]  and minqty = 0 and minPrice = maxPrice \r\n" + 
-		           		"  AND productBackOfficeId NOT LIKE '[iu]%'  group by  productBackOfficeId ";
+		           String sql2 = " 	select  productBackOfficeId as ItemID , b.promotionBackOfficeId as clgr from dbo.EPASAULE_PROMOTIONOBJECTS_ND a   \r\n" + 
+		           		"		           		    inner join dbo.EPASAULE_PROMO b on a.promotionBackOfficeId = b.promotionBackOfficeId\r\n" + 
+		           		"		           		    where a.nextdelivery between [date from] and [date to]  and minqty = 0 and minPrice = maxPrice \r\n" + 
+		           		"		           		  AND productBackOfficeId NOT LIKE '[iu]%'  group by  b.promotionBackOfficeId,productBackOfficeId";
 		           		
 		           rs = st.executeQuery(sql2);
 		          
 		           while (rs.next()) {
 			             String prodID = rs.getString("ItemID").trim();
-			            if(!local.contains(prodID)){
-								result.append( " ;" + Converter.cleanLitLatEst("PROMOSTUFF; ;" + prodID + "; ; ; ; ;"+ags)+ "\n");
+			             String clgr = rs.getString("clgr").trim();
+			           if(!local.contains(prodID)){
+								result.append( " ;" + Converter.cleanLitLatEst("AS" + clgr +"; ;" + prodID + "; ; ; ; ;"+ags)+ "\n");
 								if(!noGoSet.contains(prodID)) {
-									noGoSet.add(prodID);
+								//	noGoSet.add(prodID);
 									}
 							}
 		           }
@@ -1390,10 +1397,16 @@ public class EugestaLATDBDriver extends AbstractDBDriver  implements Manager,Pro
   
   public TreeMap getAgents(){
 	
+	  
+	  
+	  
       agsActive = new HashSet<String>();
       String todayCycleCode = getCycleDay();
       System.out.println("Today is: " + todayCycleCode);
 
+      
+      
+      
       Properties props = EksportFrame.loadProps(parent.getProps().getProperty("emailfile"));
 	    
     String cmd = "select backOfficeId as kood ,agentName as name , repricingLimit as repr , email , phone  from  dbo.EPASAULE_AGENTS";
@@ -1564,11 +1577,13 @@ public class EugestaLATDBDriver extends AbstractDBDriver  implements Manager,Pro
 
   
   private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("dd.MM.yyyy");
-  private static final LocalDate CYCLE_START =   LocalDate.parse("03.11.2025", FMT);
+  private static LocalDate CYCLE_START =   LocalDate.parse("03.11.2025", FMT);
   
   
  
   public static boolean matchesCycle( String pattern) {
+	  
+	  
 
       LocalDate date = LocalDate.now();  // or any date to test
 	  
@@ -2241,7 +2256,13 @@ public class EugestaLATDBDriver extends AbstractDBDriver  implements Manager,Pro
     	       	                  } else {
     	       	                	promos.put(cli, aa + "|" + route);
     	       	                 }
-    	       	                  
+    	       	               aa = promos.get(cli +"AS");
+ 	       	                 if(aa == null) {
+ 	       	                	 promos.put(cli+"AS", "AS" + route);
+ 	       	                  } else {
+ 	       	                	promos.put(cli+"AS", aa + "|AS" + route);
+ 	       	                 }
+ 	       	                  
     	       	                  }
     	       	              rs1.close();
     	       	              stmt.close();
@@ -2620,8 +2641,14 @@ public class EugestaLATDBDriver extends AbstractDBDriver  implements Manager,Pro
         if(fixed != null && fixed.trim().length() > 0) {
         	String sugg = fixed.trim();
         	if(!cust.getID().startsWith("MRC")) {
-        		sugg = sugg + "|SUGGED|PROMOSTUFF";
+        		sugg = sugg + "|SUGGED";
         	}
+        	
+        	
+
+            if(promos.get(cust.getID()+"AS") != null) {
+            		 sugg = sugg + "|" + promos.get(cust.getID()+"AS");
+            }
         	cust.suggAssortCode = Converter.cleanLitLatEst(sugg) ;
           //  cust.addFixSortCode(Converter.cleanLitLatEst(fixed.trim())+"x");
        
@@ -3223,7 +3250,7 @@ boolean noopt = false;
                prod.setVat(vat + "");
                prod.setNameSorting(sorting + nimetus);
            if(usedProds.contains(prod.getID())) {    
-              products.put(nimetus + prod.getID(), prod);
+              products.put(sorting + nimetus + prod.getID(), prod);
               prodHash.put(prod.getID(), prod);
               prodcodes.add(prod.getID());
            }

@@ -1426,21 +1426,18 @@ public class SkaiteRoskiskoDBDriver extends AbstractDBDriver implements BulkUpda
                       //Baas hinnad
                       
                       Calendar cal = Calendar.getInstance();
-                      cal.add(Calendar.DAY_OF_YEAR, -3);
-                      Date now = new Date(cal.getTimeInMillis());
-                     
+                      cal.set(Calendar.HOUR_OF_DAY, 0);
+                      cal.set(Calendar.MINUTE, 0);
+                      cal.set(Calendar.SECOND, 0);
+                      cal.set(Calendar.MILLISECOND, 0);
+                      cal.add(Calendar.DAY_OF_YEAR, 3); // 3 päeva edasi tulevikku
+                      Date cutoffDate = new Date(cal.getTimeInMillis());
+                      
                      ResultSet rs = st.executeQuery(sql);
 
                       while (rs.next()) {
 
-                     	 /*
-                     	  * 	"	NuolaiduSutartys.Kodas AS ns_pavadinimas,\r\n" + 
-         		"	PartneriuKategorijos.Kodas AS kl_kodas,\r\n" + 
-         		"	CONVERT ( datetime, NuolaiduSutartys.DataNuo_Int ) AS ns_start,\r\n" + 
-         		"	CONVERT ( datetime, NuolaiduSutartys.DataIki_Int ) AS ns_end,\r\n" + 
-         		"	NuolaiduInfoPrekes.KainaBePVM,\r\n" + 
-         		"	Prekes.Kodas AS pr_kodas,\r\n" + */
-                    	  String ns_pavadinimas = rs.getString("ns_pavadinimas");
+                     	  String ns_pavadinimas = rs.getString("ns_pavadinimas");
                         String clKodas = rs.getString("kl_kodas");
                         java.sql.Date startD = rs.getDate("ns_start");
                         java.sql.Date endD = rs.getDate("ns_end");
@@ -1469,9 +1466,9 @@ public class SkaiteRoskiskoDBDriver extends AbstractDBDriver implements BulkUpda
                       
                       boolean goes = true;
                       if(prt == 1) {
-                    	  if(startD.before(now)) {
-                    		  goes = false;
-                    	  }
+                    	  if (startD != null && !startD.before(cutoffDate)) {
+                    	        goes = false;
+                    	    }
                      	 mline.setStartDate(Converter.getDDsMMMsYYYYString(startD));
                      	 mline.setEndDate(Converter.getDDsMMMsYYYYString(endD));
                       }

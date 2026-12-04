@@ -107,7 +107,10 @@ public class EugestaLATMERCDBDriver extends AbstractDBDriver  implements Manager
     rcompany = getParent().getProps().getProperty("rest.companyx");
     country = getParent().getProps().getProperty("country");
     
-
+    String sDate = getParent().getProps().getProperty("cycle.start.dd.mm.yyyy");
+    if(sDate != null) {
+    	  CYCLE_START = LocalDate.parse(sDate, FMT);
+    }
     
      }
   
@@ -1330,7 +1333,7 @@ public class EugestaLATMERCDBDriver extends AbstractDBDriver  implements Manager
 
   
   private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("dd.MM.yyyy");
-  private static final LocalDate CYCLE_START =   LocalDate.parse("03.11.2025", FMT);
+  private static LocalDate CYCLE_START =   LocalDate.parse("03.11.2025", FMT);
   
   
  
@@ -2752,6 +2755,7 @@ private HashSet<String> inTT = null;
 		}
 	  }
 	  String bypass = getParent().getProps().getProperty("filter.bypassgroup");
+	  
       
 	  String noOPT = getParent().getProps().getProperty("nostepgroup");
 	  

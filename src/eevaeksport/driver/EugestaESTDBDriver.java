@@ -104,7 +104,10 @@ public class EugestaESTDBDriver extends AbstractDBDriver  implements Manager,Pro
     pass = getParent().getProps().getProperty("rest.pass");
     rcompany = getParent().getProps().getProperty("rest.companyx");
     country = getParent().getProps().getProperty("country");
-    
+    String sDate = getParent().getProps().getProperty("cycle.start.dd.mm.yyyy");
+    if(sDate != null) {
+    	  CYCLE_START = LocalDate.parse(sDate, FMT);
+    }
      }
   
   String user =  null;
@@ -1353,7 +1356,7 @@ public class EugestaESTDBDriver extends AbstractDBDriver  implements Manager,Pro
 
   
   private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("dd.MM.yyyy");
-  private static final LocalDate CYCLE_START =   LocalDate.parse("01.11.2021", FMT);
+  private static  LocalDate CYCLE_START =   LocalDate.parse("01.11.2021", FMT);
   
   
  

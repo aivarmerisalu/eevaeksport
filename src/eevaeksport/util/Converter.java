@@ -30,6 +30,8 @@ import java.io.PrintWriter;
 import java.io.Reader;
 import java.io.UnsupportedEncodingException;
 import java.io.Writer;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.net.URL;
 import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
@@ -46,6 +48,8 @@ import java.security.SecureRandom;
 import java.security.Security;
 import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
 import java.time.Instant;
@@ -13224,7 +13228,9 @@ HttpsURLConnection.setDefaultSSLSocketFactory(sc.getSocketFactory());
 
 	public static String getMatixString(MatrixLine matrixLine) {
 		 String result = null;
-
+		 DecimalFormatSymbols symbols = new DecimalFormatSymbols(Locale.US);
+		 DecimalFormat df = new DecimalFormat("0.#######", symbols);
+		 df.setRoundingMode(RoundingMode.DOWN); // Matches substring truncation; use HALF_UP for standard rounding
 		   if(matrixLine.custID != null){
 		   result = matrixLine.custID + ";" ;
 		   }else{
@@ -13248,8 +13254,8 @@ HttpsURLConnection.setDefaultSSLSocketFactory(sc.getSocketFactory());
 		   }else{
 		   result = result + " ;";
 		   }
-		   String pr = matrixLine.price+"";
-		   if(pr.indexOf(".") != -1){
+		  // String pr = matrixLine.price+"";
+		   /*if(pr.indexOf(".") != -1){
 		   	int aa = pr.length()-pr.indexOf(".");
 		   	if(aa >5){
 		   		pr = pr.substring(0,pr.indexOf(".")+5) ; 	   	
@@ -13257,8 +13263,9 @@ HttpsURLConnection.setDefaultSSLSocketFactory(sc.getSocketFactory());
 		   	}
 		   if(pr.indexOf("E") != -1){
 			   pr = pr.substring(0,pr.indexOf("E"));
-		   }
-
+		   }*/
+		   BigDecimal priceBd = BigDecimal.valueOf(matrixLine.price);
+		  String pr = df.format(priceBd);
 		   result = result + matrixLine.discount + ";" + pr  + ";";
 
 		   if(matrixLine.discGroup != null){

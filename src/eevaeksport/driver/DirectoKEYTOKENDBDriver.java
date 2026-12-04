@@ -1058,7 +1058,6 @@ public class DirectoKEYTOKENDBDriver extends AbstractDBDriver implements BulkUpd
                			 String name  = rida.getAttributes().getNamedItem("name").getNodeValue(); 
                    		 group = Converter.cleanLitLatEst(group);
                    		  name  =  Converter.enCodeEst(name);
-                   		  name = name.replaceAll("Turtle Wax", "TW");
                    		  
                    		  if(lang != null) {
                    			  try {
@@ -2601,6 +2600,7 @@ public class DirectoKEYTOKENDBDriver extends AbstractDBDriver implements BulkUpd
 
 	        		                String item = row.getAttribute("item");
 	        		                String description = row.getAttribute("description");
+	        		                try {
 	        		                Double hind = Double.parseDouble(row.getAttribute("price"));
 	        		                
 	        		                Double kogus =  0.0;
@@ -2619,6 +2619,7 @@ public class DirectoKEYTOKENDBDriver extends AbstractDBDriver implements BulkUpd
 	        		   			        }
 	        		   			     olemas.add(item + "_" + customerID);
 	        		               }
+	        		                }catch(Exception e) {e.printStackTrace();}
 
 	        		        }
 	        		   }
@@ -3020,7 +3021,7 @@ public void FixLoader() {
 			  eanprods = new TreeMap();
 		  }
 		this.getProducts(null);
-		System.out.println("eanprods " + eanprods.size());
+	//	System.out.println("eanprods " + eanprods.size());
 		
 		TreeMap contracts = Converter.loadFixFromExcels("excelsort",eanprods,parent);
 		
