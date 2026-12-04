@@ -946,12 +946,13 @@ public class HorizonBidfoodDBDriver extends AbstractDBDriver  implements Manager
   public TreeMap getProducts(Agent agent){
 
 	  String cmd = "select  t.KODS as  itemid,t.NOSAUK  AS nimetus, t.M_ATT12 AS kastis,1 AS alusel , bar.BAR_KODS AS ean ,PK_NOMGR AS grupp,\r\n" + 
-	  		"	  		 yh.kods As unit , op.daudz as optam, md.daudz as maxdisc ,t.descr as info, oh.daudz as omahind\r\n" + 
+	  		"	  		 yh.kods As unit , op.daudz as optam, md.daudz as maxdisc ,t.descr as info, oh.daudz as omahind, ac.PK_NIPASR as promo \r\n" + 
 	  		"	  			 from BIDFLV7991.NNOM  t LEFT OUTER JOIN BIDFLV7991.NBARKODS bar ON bar.PK_NOM=t.PK_NOM AND bar.IS_MAIN = 1\r\n" + 
 	  		"	  			 LEFT OUTER JOIN BIDFLV7991.NVIEN yh ON t.PK_VIEN=yh.PK_VIEN \r\n" + 
 	  		"				 left join BIDFLV7991.nipasr md on md.PK_NOM=t.PK_NOM and md.PK_NIPAS = 20\r\n" + 
 	  		"	  			 left join BIDFLV7991.nipasr oh on oh.PK_NOM=t.PK_NOM and oh.PK_NIPAS = 19\r\n" + 
 	  		"	  			 left join BIDFLV7991.nipasr op on op.PK_NOM=t.PK_NOM and op.PK_NIPAS = 5\r\n" + 
+	  		"	  			 left join BIDFLV7991.nipasr ac on ac.PK_NOM=t.PK_NOM and ac.PK_NIPAS = 25\r\n" + 
 	  		"	  			  where  t.STATUSS = 0 and  t.B2B_PAZ = 1 ";
     
 	  
@@ -1042,6 +1043,11 @@ public class HorizonBidfoodDBDriver extends AbstractDBDriver  implements Manager
     	if(info != null && info.trim().length()>0){
           prod.setPartii("Pirkimai: " + info.replaceAll("\\r\\n|\\r|\\n", " ").trim());
          }
+    	
+    	int promo = rs.getInt("promo");
+    	if(promo == 83 || promo == 93) {
+    		prod.setStatusTop("1");
+    	}
     	
     	if(goes) {
           products.put(nimetus, prod);

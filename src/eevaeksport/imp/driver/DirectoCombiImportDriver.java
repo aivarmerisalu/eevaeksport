@@ -91,9 +91,34 @@ public class DirectoCombiImportDriver extends AbstractImportDriver{
     	testing = true;
     }
   	System.out.println("testing " + testing);  
-  
+    loadSignatures();
     
   }
+  
+  
+
+	private Vector signatures = new Vector();
+	
+	private void loadSignatures(){
+		
+try{		
+		File f = new File("signatures.vec");
+		Calendar ss = Calendar.getInstance();
+		
+		if (f.exists() && f.lastModified() < ss.getTimeInMillis() - 3600000) {// kui on yle tunni vana siis maha 
+			f.delete();
+			signatures = new Vector();
+		} else {
+			signatures = (Vector) Converter.readObject("signatures.vec");
+		}
+
+		
+	} catch (Exception e) {
+		signatures = new Vector();
+	}
+
+	}
+
 
   private String tobisDataDir = null;
   String logurl = null;
@@ -920,13 +945,32 @@ return tm;
   public void makeOrder(Order order) throws SQLException{
        counter = 0;
        
+       
+       if (signatures == null){
+       	   signatures = new Vector();
+          }
+    	  
+    	  String signature = order.getSignature();
+    	  if(signatures.contains(signature)){
+    		  this.trouble = "REPRETEATING ORDER agent :" + order.getAgent() + " customer :" 
+    	  + Converter.deCode(order.getCompany()) ;
+    	
+    	  } else {
+    	
        Vector splitted =  splitOrder(order);
 	 	  Enumeration en = splitted.elements();
 	 	  while(en.hasMoreElements()){
 	 		  Order ord = (Order)en.nextElement();
 	 			  makeOutput(ord);  
 		    }
-    
+	 	 signatures.add(signature);
+	 	 
+    	  }
+    	  try {
+  			Converter.saveObject(signatures, "signatures.vec");
+  		} catch (IOException e) {
+  			e.printStackTrace();
+  		}
   }
   
   private String getDateNiceString(Calendar cal){
