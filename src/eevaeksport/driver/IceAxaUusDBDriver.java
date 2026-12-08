@@ -362,7 +362,7 @@ try {
           String name = rs.getString("name").trim();
           agent.setName(name);
           agent.setLanguage("EST");
-          agent.setCountry("et");
+          agent.setCountry("ee");
           agent.setPassWord("0000");
           String email = parent.parseFirstEmail(parent.getEmail(agent.getID()));
           if(email.length() > 3){
@@ -443,9 +443,7 @@ try {
   		XSSFRow row = null;
   		
   		row = sheet.getRow(0);
-  	    // teeme valmis gruppide Treemapi key grupp ja Vectoris koodid
-  		
-  		//System.out.println("rownum " + row.getLastCellNum());
+  	    
   		
   		
   		for(int a = 1 ; a < sheet.getLastRowNum()+1;a++){

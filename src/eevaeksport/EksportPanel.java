@@ -4820,10 +4820,10 @@ if (getProps().getProperty("no.matrixagent") != null) {
 
 
        buf.append(EksportPanel.separator);
-       buf.append(prod.getPartii().replaceAll("\r", " ").replaceAll("\n", " "));
+       buf.append(prod.getPartii().replaceAll("\r", " ").replaceAll("\n", " ").replaceAll(";", ":"));
 
        buf.append(EksportPanel.separator);
-       buf.append(prod.getAlegrupp().replaceAll("\r", " ").replaceAll("\n", " "));
+       buf.append(prod.getAlegrupp().replaceAll("\r", " ").replaceAll("\n", " ").replaceAll(";", ":"));
 
 
        buf.append(EksportPanel.separator);
