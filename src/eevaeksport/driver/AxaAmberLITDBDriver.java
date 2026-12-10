@@ -1597,7 +1597,7 @@ payers = new TreeMap();
                         debt.setDue(rs.getString("yle"));
                         double orig = round(rs.getDouble("orig"),2);
                         if(orig != 0){
-                        	number = number + "<" + orig + ">";
+                        	number = number + " <" + orig + ">";
                         }
                         debt.setDoknr(number);
                         if(nodebt.contains(saaja) || nodebt.contains(payerId)){
