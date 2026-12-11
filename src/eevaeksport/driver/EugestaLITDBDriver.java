@@ -240,7 +240,7 @@ public class EugestaLITDBDriver extends AbstractDBDriver  implements Manager,Pro
 	       this.getProducts(null);
 	  	 try {
 	     	  
-	          File f = new File(pictspda +"list.txt");
+	          File f = new File(pictspda + "list.txt");
 	          if (f.exists())f.delete();
 	         
 	          File res2 = new File (pictspda);
@@ -1001,6 +1001,9 @@ public class EugestaLITDBDriver extends AbstractDBDriver  implements Manager,Pro
 			          String lastdate = rs.getString("lastdate").trim().substring(0,10);
 		              String ldoc = rs.getString("lastdok");
 		              String key = custID + "-" + prodID;
+		              if(!prods.contains(prodID)) {
+		                  prods.add(prodID);
+			           }
 		            
 		              if(oldkey == null) {
 		              	   oldkey = key;
@@ -1095,7 +1098,9 @@ public class EugestaLITDBDriver extends AbstractDBDriver  implements Manager,Pro
        		}
 		         custProds.add(cp);
 		        
-	        prods.addElement(tootekood);
+		         if(!prods.contains(tootekood)) {
+	                  prods.add(tootekood);
+		           }
 	        
 	      }
 	      rs.close();
@@ -1780,7 +1785,7 @@ public class EugestaLITDBDriver extends AbstractDBDriver  implements Manager,Pro
     } catch (Exception e){
     	e.printStackTrace();
     }
-	//  makeCustprod();
+	  makeCustprod();
 	  
     TreeMap deldays =  makeCustomerDeliveryDays();
     
@@ -2688,6 +2693,7 @@ return tm;
     TreeMap<String, String> partii = new TreeMap<String, String>();
     prodprices = new HashMap<String,Double>();
     eancodes = new HashMap<String,String>();
+    HashSet<String> stockProds = new HashSet<String>();
      
     try {
         Connection con =   this.getNewConnection();
@@ -2712,6 +2718,9 @@ return tm;
           
           if(stocks.get(id) != null) {
         	  sto = stocks.get(id) + sto; //summeerime laoseisu 
+          }
+          if(!stockProds.contains(id)) {
+           stockProds.add(id);
           }
          // stocks.put(id, sto);
           }
@@ -2750,6 +2759,10 @@ return tm;
       HashMap prodHash = new HashMap();
       
       while(rs.next()){
+    	  
+    	  boolean goes = true;
+          
+    	  
         String sorting = rs.getString("sorting");
         while(sorting.length() < 7) {
         	sorting = "0" + sorting;
@@ -2903,10 +2916,22 @@ boolean noopt = false;
                prod.setVat(vat + "");
                prod.setNameSorting(sorting + nimetus);
                
+               
+               if(prod.getID().startsWith("REK")) {
+            	   if(!stockProds.contains(prod.getID())) {
+            		   goes = false;
+            	   }
+               } else if(!prods.contains(prod.getID()) && !stockProds.contains(prod.getID())) {
+            	   goes = false;
+               }
+               
+               
+               if(goes) {
        products.put(nimetus + prod.getID(), prod);
        prodHash.put(prod.getID(), prod);
        prodcodes.add(prod.getID());
        usedProds.add(prod.getID());
+               }
 //System.out.println("toode " + nimetus + " " + prod.getID());
     
       }
@@ -2991,7 +3016,7 @@ boolean noopt = false;
   }
 
   public Vector getCustomerProductsList(String agentCode){
-	  makeCustprod();
+	//  makeCustprod();
     return custProds;
   }
 
@@ -3897,7 +3922,7 @@ private Map<String,  Double> custTotalSales;
       private Vector debt = new Vector();
 	  private Vector custProds = new Vector();
 	  private String subjectFilesTo = null;
-	  private Vector prods = new Vector();
+	  private HashSet<String> prods = new HashSet<String>();
       private NumberFormat NF = NumberFormat.getInstance();
 
 

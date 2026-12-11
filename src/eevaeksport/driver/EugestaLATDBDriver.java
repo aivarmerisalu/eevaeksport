@@ -2241,7 +2241,6 @@ if(sDate != null) {
     	              
     	              aaa = " select a.clientBackOfficeId as klient,  a.promotionBackOfficeId as promo, a.nextdelivery , max([date from]), min([date to])\r\n" + 
     	              		"  from dbo.EPASAULE_PROMOTIONOBJECTS_ND a inner join dbo.EPASAULE_PROMO b on a.promotionBackOfficeId = b.promotionBackOfficeId\r\n" + 
-    	              	//	"inner join EPASAULE_CLIENTS c ON a.clientBackOfficeId = c.BackOfficeId\r\n" + 
     	              		"    	              			where a.nextdelivery between [date from] and [date to]  \r\n" + 
     	              		"    	              			group by  a.promotionBackOfficeId , clientBackOfficeId ,a.nextdelivery\r\n" + 
     	              		"    	              			 order by 1,2 " ;
