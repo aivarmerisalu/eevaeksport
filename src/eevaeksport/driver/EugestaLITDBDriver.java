@@ -766,11 +766,7 @@ public class EugestaLITDBDriver extends AbstractDBDriver  implements Manager,Pro
 			e.printStackTrace();
 		}
              
-
-		//System.out.println("ASSO size " + result.toString());
-	
 		return result.toString();
-
 
   }
 
@@ -2673,6 +2669,8 @@ return tm;
   public TreeMap getProducts(Agent agent){
 	  prodcodes = new Vector();
 	  
+	 
+	  
 	  String noOPT = getParent().getProps().getProperty("nostepgroup");
 	  
     String cmd = "  Select posWeight as sorting , a.backOfficeId as itemid,a.Name AS nimetus,c.Name as namebr, a.quantityBox AS kastis,a.quantityPallete as alusel , b.CONVERTLAYER as layer , a.quantityPack as pakk,  \r\n" + 
@@ -2726,6 +2724,28 @@ return tm;
           }
        
     	rs1.close();
+    	
+    	
+    	
+    	 String cmd8 = " SELECT  s.assortimentBackOfficeId as ClientGR ,s.productBackOfficeId as ItemID , s.NEWINASSORT as newin ,s.posWeight as topstatus\r\n" + 
+				"	FROM EPASAULE_ASSORTMENTS s inner join dbo.EPASAULE_PRODUCTS a ON a.backOfficeId = s.productBackOfficeId \r\n" + 
+				"	 where s.[posWeight] > 0 order by str(a.posWeight) + a.Name";
+		
+	
+	            rs1 = stmt.executeQuery(cmd8);
+
+	           while (rs1.next()) {
+	             String prodID = rs1.getString("ItemID").trim();
+	             if(!prods.contains(prodID)) {
+	            	 prods.add(prodID);
+	             }
+	           }
+	           rs1.close();
+
+    	
+    	
+    	
+    	
     	
     	StringBuffer sb0 = new StringBuffer();
     	

@@ -112,7 +112,8 @@ try{
 	"  LEFT OUTER JOIN TRIDLV7866.NMINMAX aa ON aa.PK_NOM=t.PK_NOM and aa.PK_NOL=22013 " +
 	"   LEFT OUTER JOIN [TRIDLV7866].[NRAZOT] au ON t.PK_RAZOT=au.PK_RAZOT " +
 	"   LEFT OUTER JOIN [TRIDLV7866].[DVALSTS] ri ON ri.PK_VALSTS=au.PK_VALSTS " +
-	"  where t.STATUSS = 0  and PAMVID = 2015  and  gr.kods != 'TM' and t.kods not like 'NIC%' and t.kods not like 'PRV%' and t.kods not like 'XBOS%'   ";
+	"  where t.STATUSS = 0  and PAMVID = 2015  and  gr.kods != 'TM' and t.kods not like 'NIC%' and t.kods not like 'PRV%' and t.kods not like 'XBOS%'"
+	+ " and t.kods not like 'BALT-%'  ";
 			    		
 			//	 tubakas mitte jätta .
 	
@@ -195,7 +196,7 @@ try{
 	"   LEFT OUTER JOIN [TRIDLV7866].[NRAZOT] au ON t.PK_RAZOT=au.PK_RAZOT " +
 	"   LEFT OUTER JOIN [TRIDLV7866].[DVALSTS] ri ON ri.PK_VALSTS=au.PK_VALSTS " +
 	"  where t.STATUSS = 0  and PAMVID = 2015  and (t.kods like 'NIC%' or t.kods "
-	+ " like 'PRV%' or t.kods  like 'MYC%'  )   ";
+	+ " like 'PRV%' or t.kods  like 'MYC%'  or t.kods like 'BALT-%')   ";
 			    		
 			//	 tubakas mitte jätta .
 	

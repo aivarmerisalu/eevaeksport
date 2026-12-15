@@ -8,6 +8,7 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.PrintWriter;
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
@@ -23,6 +24,8 @@ import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.StringTokenizer;
 import java.util.TreeMap;
@@ -30,6 +33,7 @@ import java.util.Vector;
 
 import org.apache.log4j.PropertyConfigurator;
 import org.apache.poi.common.usermodel.Hyperlink;
+import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.ClientAnchor;
 import org.apache.poi.ss.usermodel.Comment;
@@ -37,6 +41,9 @@ import org.apache.poi.ss.usermodel.CreationHelper;
 import org.apache.poi.ss.usermodel.DataFormatter;
 import org.apache.poi.ss.usermodel.Font;
 import org.apache.poi.ss.usermodel.IndexedColors;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFCell;
 import org.apache.poi.xssf.usermodel.XSSFComment;
 import org.apache.poi.xssf.usermodel.XSSFDrawing;
@@ -456,7 +463,152 @@ public class AxaJNGLATDBDriver extends AbstractDBDriver  implements Manager, Pro
 	     
 	  }
 
-  
+	  private  Map<String, List<String>> readSortiment() throws IOException {
+	       Map<String, List<String>> sortimentByClient = new LinkedHashMap<String, List<String>>();
+	       FileInputStream fis = null;
+	       Workbook workbook = null;
+
+	       try {
+	           fis = new FileInputStream(getExcelDir() + "MercProject.xlsx");
+	           workbook = new XSSFWorkbook(fis);
+
+	           Sheet sheet = workbook.getSheet("Sortiment");
+	           if (sheet == null) {
+	               throw new IllegalArgumentException("Sheet 'Sortiment' not found in whatever");
+	           }
+
+	           Row headerRow = sheet.getRow(0);
+	           if (headerRow == null) {
+	               return sortimentByClient;
+	           }
+
+	           // Kaardista veeru indeks -> kliendikood (alates veerust 1 / B)
+	           Map<Integer, String> clientByColIndex = new LinkedHashMap<Integer, String>();
+	           int lastColNum = headerRow.getLastCellNum();
+
+	           for (int col = 3; col < lastColNum; col++) {
+	               String clientCode = getCellValueAsString(headerRow.getCell(col)).trim();
+	               if (!clientCode.isEmpty()) {
+	                   clientByColIndex.put(Integer.valueOf(col), clientCode);
+	                   sortimentByClient.put(clientCode, new ArrayList<String>());
+	               }
+	           }
+
+	           // Käi läbi toodete read alates 2. reast (indeks 1)
+	           int lastRowNum = sheet.getLastRowNum();
+	           for (int rowIdx = 1; rowIdx <= lastRowNum; rowIdx++) {
+	               Row row = sheet.getRow(rowIdx);
+	               if (row == null) {
+	                   continue;
+	               }
+
+	               // A-veerg (indeks 0) = EAN
+	               String ean = getCellValueAsString(row.getCell(0)).trim();
+	               if (ean.isEmpty()) {
+	                   continue;
+	               }
+
+	               for (Map.Entry<Integer, String> entry : clientByColIndex.entrySet()) {
+	                   int colIdx = entry.getKey().intValue();
+	                   String clientCode = entry.getValue();
+
+	                   String marker = getCellValueAsString(row.getCell(colIdx)).trim();
+	                   if ("X".equalsIgnoreCase(marker)) {
+	                       sortimentByClient.get(clientCode).add(ean);
+	                   }
+	               }
+	           }
+	       } finally {
+	           
+	           if (fis != null) {
+	               try {
+	                   fis.close();
+	               } catch (IOException ignored) {
+	               }
+	           }
+	       }
+
+	       return sortimentByClient;
+	   }
+
+	  
+	  private  List<Product>  getMercProds() {
+
+		     List<Product> products = new ArrayList<>();
+		       FileInputStream fis = null;
+		       Workbook workbook = null;
+
+		       try {
+		           fis = new FileInputStream(this.getExcelDir() + "MercProject.xlsx");
+		           workbook = new XSSFWorkbook(fis);
+
+		           Sheet sheet = workbook.getSheet("Products");
+		           if (sheet == null) {
+		               throw new IllegalArgumentException("Sheet 'Products' not found in MercProject.xlsx" );
+		           }
+
+		           
+
+		           // Start at row index 1 to skip the header row (Barkodas | Nosaukums | Brand | Group)
+		           for (int i = 1; i <= sheet.getLastRowNum(); i++) {
+		               Row row = sheet.getRow(i);
+		               if (row == null || isRowEmpty(row)) {
+		                   continue;
+		               }
+
+		               String barkodas = getCellValueAsString(row.getCell(0));
+		               String name =  "xMRC " + Converter.enCodeEst(getCellValueAsString(row.getCell(1)));
+		               String brand = getCellValueAsString(row.getCell(2));
+		               String group = getCellValueAsString(row.getCell(3));
+		               System.out.println(name);
+		              Product prod = new Product(barkodas);
+		              prod.setEAN(barkodas);
+		              prod.setName(name);
+		              prod.setGroup("MRC-" + group);
+		              prod.setType(brand);
+		              prod.noOrder = true;
+		               products.add(prod);
+		           }
+		       }catch(Exception e) {
+		    	   e.printStackTrace();
+		       }
+
+		       return products;
+		   }
+
+		   private static String getCellValueAsString(Cell cell) {
+		       if (cell == null) {
+		           return "";
+		       }
+
+		       int cellType = cell.getCellType();
+		       if (cellType == Cell.CELL_TYPE_STRING) {
+		           return cell.getStringCellValue().trim();
+		       } else if (cellType == Cell.CELL_TYPE_NUMERIC) {
+		           // BigDecimal avoids scientific notation (e.g., 4.750038140211E12) for 13-digit EAN barcodes
+		           return BigDecimal.valueOf(cell.getNumericCellValue()).toPlainString();
+		       } else if (cellType == Cell.CELL_TYPE_BOOLEAN) {
+		           return String.valueOf(cell.getBooleanCellValue());
+		       } else if (cellType == Cell.CELL_TYPE_FORMULA) {
+		           return cell.getCellFormula();
+		       } else {
+		           return "";
+		       }
+		   }
+
+		   private static boolean isRowEmpty(Row row) {
+		       for (int c = 0; c < 4; c++) {
+		           Cell cell = row.getCell(c);
+		           if (cell != null && cell.getCellType() != Cell.CELL_TYPE_BLANK) {
+		               return false;
+		           }
+		       }
+		       return true;
+		   }
+		   
+		   
+
+	  
   
 	public Vector getFixedAssortmentData() {
 		
@@ -713,9 +865,29 @@ public class AxaJNGLATDBDriver extends AbstractDBDriver  implements Manager, Pro
      return this.debt;
    }
 
-
+  private Map<String, List<String>> mercSorts = null;
+  
   public String getAssortmentStr(Agent agent){
-  	return null;
+	  StringBuffer result = new StringBuffer();
+	  if(mercSorts == null) {
+	   try {
+		mercSorts =  readSortiment();
+	} catch (IOException e) {
+		e.printStackTrace();
+	}
+	  }
+	  
+	  if(mercSorts != null) {
+		  for(String cuid : mercSorts.keySet()) {
+			  for( String kood : mercSorts.get(cuid) ) {
+				result.append(" ;" +Converter.cleanLitLatEst(cuid + "; ;" + kood + "; ; ; ; ")+ "\n");
+		  }
+	    }
+	  }
+	  
+		
+	  
+  	return result.toString();
   }
   
   private HashMap kogused = null;
@@ -1105,7 +1277,13 @@ public class AxaJNGLATDBDriver extends AbstractDBDriver  implements Manager, Pro
   public TreeMap getCustomers(Agent agent){
 	  
 	  HashMap custTop = new HashMap();
-	  
+	  if(mercSorts == null) {
+		   try {
+			mercSorts =  readSortiment();
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+		  }
 	
 	  
 	  agentMust = new TreeMap<String,ArrayList<Double>>();
@@ -1299,7 +1477,9 @@ public class AxaJNGLATDBDriver extends AbstractDBDriver  implements Manager, Pro
     				}
     			}
                 
-               
+               if(mercSorts.get(cust.getID()) != null) {
+            	   cust.suggAssortCode = cust.getID();
+               }
                 
             
                 String aginfo = rs.getString("aginfo");
@@ -1682,7 +1862,9 @@ public class AxaJNGLATDBDriver extends AbstractDBDriver  implements Manager, Pro
 
 
   public TreeMap getProdGroups() throws SQLException {
-
+	  if(lll == null) { 
+		  lll =  getMercProds();
+	    }
     Connection con = getNewConnection();
     TreeMap   tm = new TreeMap();
     String    sql = " select * from GETPRODGROUPS";
@@ -1724,11 +1906,20 @@ public class AxaJNGLATDBDriver extends AbstractDBDriver  implements Manager, Pro
     st.close();
     con.close();
 
+
+	  if(lll != null && lll.size() > 0) {
+		  for(Product pr : lll) {
+			  tm.put(pr.getGroup(), pr.getGroup());
+		  }
+	  }
+    
     return tm;
 }
 
 
   public TreeMap getProdGroupsSecond() throws SQLException {
+	  
+	  
 	  Connection con = getNewConnection();
 	    TreeMap   tm = new TreeMap();
 	    String    sql = " select customgroup1 from getproducts where customgroup1 != '' group by customgroup1 ";
@@ -1741,10 +1932,14 @@ public class AxaJNGLATDBDriver extends AbstractDBDriver  implements Manager, Pro
 	  	        tm.put(liik, liik );
 	      }
 	    
+	    
 	    rs.close();
 	    st.close();
 	    con.close();
 
+
+	    
+	    
 	    return tm;
   }
 
@@ -1756,6 +1951,10 @@ public class AxaJNGLATDBDriver extends AbstractDBDriver  implements Manager, Pro
 
   public TreeMap getProducts(Agent agent){
 
+	  if(lll == null) { 
+		  lll =  getMercProds();
+	    }
+	  
     String cmd = " select * from getproducts where nimi1 != ''";
     shell = new  HashSet<String>();
     getSaveStockInfo();
@@ -1766,7 +1965,6 @@ public class AxaJNGLATDBDriver extends AbstractDBDriver  implements Manager, Pro
 
     	Statement stmt =  this.getNewConnection().createStatement();
       ResultSet rs = stmt.executeQuery(cmd);
-      HashMap prodHash = new HashMap();
       while(rs.next()){
         String kood = rs.getString("toode").trim();
         Product prod = new Product(kood);
@@ -1868,14 +2066,12 @@ public class AxaJNGLATDBDriver extends AbstractDBDriver  implements Manager, Pro
     	
     	  if(otc.equals("SHELL")) {
     		  products.put(nimetus, prod);
-              prodHash.put(prod.getID(), prod);	 
               shell.add(prod.getID());
     	  }
     
       }else {
     	  if(!otc.equals("SHELL")) {
     		  products.put(sort + nimetus, prod);
-              prodHash.put(prod.getID(), prod); 	  
     	  }else {
     		  shell.add(prod.getID());
     	  }
@@ -1889,12 +2085,25 @@ public class AxaJNGLATDBDriver extends AbstractDBDriver  implements Manager, Pro
     } catch (Exception e){
       getParent().showError(e);
     }
+    
+    
+    if(!instance.equals("shell")) {
+	  if(lll != null && lll.size() > 0) {
+		  for(Product pr : lll) {
+			  try {
+			  products.put(pr.getName(), pr);
+			  }catch(Exception e) {}
+    	  }
+	   }
+    }
+    
 
     return products;
   }
 
 HashSet<String> shell = null;
 
+List<Product> lll = null; 
 
   public Vector getCustomerProductsList(String agentCode){
 	    Vector custProds = new Vector();
