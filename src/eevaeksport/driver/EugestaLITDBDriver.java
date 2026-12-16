@@ -1,5 +1,6 @@
 package eevaeksport.driver;
 
+import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -8,6 +9,8 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
@@ -122,6 +125,37 @@ public class EugestaLITDBDriver extends AbstractDBDriver  implements Manager,Pro
    */
   public void connectionUp(){
   }
+
+public static HashMap<String, String> loadProdGroups(String filePath) throws IOException {
+    HashMap<String, String> map = new HashMap<>();
+
+    try (BufferedReader br = Files.newBufferedReader(
+            Paths.get(filePath), StandardCharsets.UTF_8)) {
+
+        String line;
+
+        while ((line = br.readLine()) != null) {
+            line = line.trim();
+
+            if (line.isEmpty()) {
+                continue;
+            }
+
+            String[] parts = line.split(";", 2);
+
+            if (parts.length == 2) {
+                String code = parts[0].trim();
+                String name = parts[1].trim();
+
+                map.put(code, name);
+            }
+        }
+    }
+
+    return map;
+}
+
+ 
 
   public Vector getLastThreeData() {
 
@@ -1294,7 +1328,7 @@ public class EugestaLITDBDriver extends AbstractDBDriver  implements Manager,Pro
       agsActive = new HashSet<String>();
       String todayCycleCode = getCycleDay();
       System.out.println("Today is: " + todayCycleCode);
-
+   
       Properties props = EksportFrame.loadProps(parent.getProps().getProperty("emailfile"));
 	    
     String cmd = "select backOfficeId as kood ,agentName as name , repricingLimit as repr , email , phone  from  dbo.EPASAULE_AGENTS";
@@ -2610,6 +2644,13 @@ private HashSet<String> inTT = null;
 
   public TreeMap getProdGroups() throws SQLException {
 	   this.setTreeGroup(true);
+	   HashMap<String, String> prodGroups = null;
+	   try {
+		 prodGroups =
+			        loadProdGroups("prodgrouptrans.txt");
+	} catch (IOException e) {
+		e.printStackTrace();
+	}
 	   Connection con = getNewConnection();
 	    TreeMap   tm = new TreeMap();
 	    String    sql = " SELECT backOfficeId as liik,Name as nimetus FROM dbo.EPASAULE_GROUPS ";
@@ -2624,6 +2665,9 @@ private HashSet<String> inTT = null;
 	    	  nimi = nimi.substring(ind+1);
 	      }
 	   	  if(liik.length()== 2) {
+	   		  if(prodGroups != null && prodGroups.get(liik) != null) {
+	   			  nimi = prodGroups.get(liik);
+	   			  }
 	             tm.put(liik, Converter.enCodeEst(nimi));
 			  }
 	    }
@@ -2636,6 +2680,14 @@ private HashSet<String> inTT = null;
 
   public TreeMap getProdGroupsSecond() throws SQLException {
 	  
+	  
+	   HashMap<String, String> prodGroups = null;
+	   try {
+		 prodGroups =
+			        loadProdGroups("prodgrouptrans.txt");
+	} catch (IOException e) {
+		e.printStackTrace();
+	}
 	  Connection con = getNewConnection();
 	    TreeMap   tm = new TreeMap();
 	    String    sql = " SELECT backOfficeId as liik,Name as nimetus FROM dbo.EPASAULE_GROUPS ";
@@ -2650,6 +2702,9 @@ private HashSet<String> inTT = null;
 	    	  nimi = nimi.substring(ind+1);
 	      }
 	   	  if(liik.length()== 3) {
+	   		if(prodGroups != null && prodGroups.get(liik) != null) {
+	   			  nimi = prodGroups.get(liik);
+	   		  }
 	             tm.put(liik, Converter.enCodeEst(nimi));
 			  }
 	    }

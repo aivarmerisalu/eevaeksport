@@ -692,59 +692,67 @@ public class FileSender {
 			getAWS(props);
 	        System.exit(0);
 	    }
-		if(consolidate) {
+		if (consolidate) {
 
-			        String sourceDir = props.getProperty("consol.input");  
-			        String outputDir = props.getProperty("consol.output");   // folder with txt files
-			        String archiveDir = props.getProperty("consol.remove");    // folder to move processed files
+		    String sourceDir = props.getProperty("consol.input");
+		    String outputDir = props.getProperty("consol.output");
+		    String archiveDir = props.getProperty("consol.remove");
 
-			        try {
-			            // Create archive folder if it doesn't exist
-			            Files.createDirectories(Paths.get(archiveDir));
+		    try {
+		        Files.createDirectories(Paths.get(archiveDir));
 
-			            // Create output file name with today's date
-			            String today = LocalDate.now().format(DateTimeFormatter.ISO_DATE);
-			            Path outputFile = Paths.get(outputDir, "order(" + today + ").txt");
+		        String today = LocalDate.now().format(DateTimeFormatter.ISO_DATE);
+		        Path outputFile = Paths.get(outputDir, "order(" + today + ").txt");
 
-			            // Open writer in append mode
-			            try (BufferedWriter writer = Files.newBufferedWriter(outputFile,
-			                    StandardOpenOption.CREATE,
-			                    StandardOpenOption.APPEND)) {
+		        BufferedWriter writer = null;
+		        boolean hasData = false;
 
-			                // Loop through all .txt files
-			                DirectoryStream<Path> stream = Files.newDirectoryStream(
-			                        Paths.get(sourceDir), "*.txt");
+		        try (DirectoryStream<Path> stream = Files.newDirectoryStream(Paths.get(sourceDir), "*.txt")) {
 
-			                for (Path filex : stream) {
+		            for (Path filex : stream) {
 
-			                    // Skip the output file itself if re-run
-			                    if (filex.equals(outputFile)) continue;
+		                // Skip the output file itself if re-run
+		                if (filex.equals(outputFile)) continue;
 
-			                    // Read each file and append content
-			                    try (BufferedReader reader = Files.newBufferedReader(filex)) {
-			                        String line;
-			                        while ((line = reader.readLine()) != null) {
-			                            writer.write(line);
-			                            writer.newLine();
-			                        }
-			                    }
+		                try (BufferedReader reader = Files.newBufferedReader(filex)) {
+		                    String line;
+		                    while ((line = reader.readLine()) != null) {
+		                        // Ignore empty or whitespace-only lines
+		                        if (line.trim().isEmpty()) continue;
 
-			                    // Move file to archive folder
-			                    Path target = Paths.get(archiveDir, filex.getFileName().toString());
-			                    Files.move(filex, target, StandardCopyOption.REPLACE_EXISTING);
-			                }
-			            }
+		                        // Create/open output file only when non-blank data is found
+		                        if (writer == null) {
+		                            writer = Files.newBufferedWriter(outputFile,
+		                                    StandardOpenOption.CREATE,
+		                                    StandardOpenOption.APPEND);
+		                        }
+		                        writer.write(line);
+		                        writer.newLine();
+		                        hasData = true;
+		                    }
+		                }
 
-			            System.out.println("Files consolidated successfully!");
+		                // Move processed (including blank) input files to archive
+		                Path target = Paths.get(archiveDir, filex.getFileName().toString());
+		                Files.move(filex, target, StandardCopyOption.REPLACE_EXISTING);
+		            }
+		        } finally {
+		            if (writer != null) {
+		                writer.close();
+		            }
+		        }
 
-			        } catch (IOException e) {
-			            e.printStackTrace();
-			        }
-			        System.exit(0);
-			 	   
-			    }
-		
-		
+		        if (hasData) {
+		            System.out.println("Files consolidated successfully!");
+		        } else {
+		            System.out.println("No non-empty data found. Output file was not created.");
+		        }
+
+		    } catch (IOException e) {
+		        e.printStackTrace();
+		    }
+		    System.exit(0);
+		}		
 		
 		
 	  file = new File("filesender.properties");
