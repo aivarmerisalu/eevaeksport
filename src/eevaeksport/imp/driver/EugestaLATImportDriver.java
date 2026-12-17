@@ -701,6 +701,7 @@ private Product getProd(String toode){
 
 	    Enumeration enumr = orde.getOrderLines().elements();
 
+        String ordnumPrevious = null;
         Connection con = getNewConnection2();
         int linenum = 1;
 	    while (enumr.hasMoreElements()){
@@ -781,8 +782,15 @@ private Product getProd(String toode){
 	                
 	                
 	                kogus = -1 * kogus;
-	                
+	                boolean polnudDoci = false;
 	                originalInvoiceNumber = annaVaartusEnneKoolonit(inff,linenum);
+	                if(originalInvoiceNumber == null) {
+	                	originalInvoiceNumber = ordnumPrevious;
+	                	polnudDoci = true;
+	                } else {
+	                    ordnumPrevious = originalInvoiceNumber;
+	    	        }
+	              
 	                
 	                String priceorig = annaVaartusIndeksiga(inff,linenum);
 	               if(priceorig != null) {
@@ -790,7 +798,13 @@ private Product getProd(String toode){
 	            	     price = Double.parseDouble(priceorig);
 	            	   }catch(Exception e) {}
 	               }
-	              
+	               if(polnudDoci) {
+	            	   double dd = (disc / 100.0);
+	            	   price = orderLine.getPrice() / dd; // 2.3566662
+	            	   price = Math.round(price * 200.0) / 200.0;
+		      	          
+	               }
+	               
 	               rp = price - orderLine.getPrice();  // saame orig dokumendi hinna ja vahe kaudu kätte 
 	            		   //price * ((100-disc)/100);
 	        	  disc = 0;

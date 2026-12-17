@@ -560,7 +560,7 @@ DefaultHttpClient httpClient = null;
         " <href>/rest/TLgPiepDBL/template/576</href> " +
         " <title>NPMERI : Order Merisoft</title> " +
         " </PK_DOKT>" +
-        " <PAMV_ID>2711</PAMV_ID> "  + 
+        " <PAMV_ID>2711</PAMV_ID> "  +  
         " <PK_IESTADE><href>/rest/TdmDIestadeBL/1</href></PK_IESTADE>" +
         " <PK_R_ES><href>/rest/TDdmSaviRek/7092</href></PK_R_ES> " + 
         " <PK_KLIENTS><href>/rest/TDdmCustomer/" + cuid.getID() + "</href></PK_KLIENTS> "+   
@@ -568,7 +568,7 @@ DefaultHttpClient httpClient = null;
         " <NEED_DATE>" + getDateNiceString(cal) + "</NEED_DATE>" + 
         " <PK_PARD><href>/rest/TNdmPard/" + agg + "</href></PK_PARD>" + 
         " <PK_VAL> <href>/rest/TsdmValName/1</href><title>EUR</title></PK_VAL><PAMAT>TextOnAccount</PAMAT><TIPS>1</TIPS>" +
-        " <PK_PROJ><href>/rest/TdmProject/1</href><title>V : Visi projekti</title></PK_PROJ>" +
+        " <PK_PROJ><href>/rest/TdmProject/3</href><title>V : Visi projekti</title></PK_PROJ>" +
         " <PK_ADRESE><href>/rest/TNdmAdr/" + adid + "</href></PK_ADRESE> " +
        aadr +   
         " <PVN_TIPS>0</PVN_TIPS> " +

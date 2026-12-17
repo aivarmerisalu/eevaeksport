@@ -1886,10 +1886,10 @@ public class Converter {
 							
 								//System.out.println(row.getCell((short)a).getStringCellValue());
 								String gg = row.getCell((short) a).getStringCellValue().trim();
-								if(gg.toLowerCase().indexOf("ribakood") != -1 ) {
+								if(gg.toLowerCase().indexOf("ribakood") != -1 || gg.toLowerCase().indexOf("ean") != -1 ) {
 									ea = a;
 								}
-								if(gg.toLowerCase().indexOf("artikkel") != -1 ) {
+								if(gg.toLowerCase().indexOf("artikkel") != -1 || gg.toLowerCase().indexOf("nimetus") != -1) {
 									ni = a;
 								}
 								
