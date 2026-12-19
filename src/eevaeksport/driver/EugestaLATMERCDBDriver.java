@@ -2645,6 +2645,8 @@ private HashSet<String> inTT = null;
 
   public TreeMap getProdGroups() throws SQLException {
       this.setTreeGroup(true);
+      grpsREK = new HashSet<String>(); 
+ 	 
 	   Connection con = getNewConnection();
 	    TreeMap   tm = new TreeMap();
 	    String    sql = " SELECT backOfficeId as liik,Name as nimetus , posWeight as sort  FROM dbo.EPASAULE_GROUPS\r\n" + 
@@ -2655,24 +2657,27 @@ private HashSet<String> inTT = null;
 	    while (rs.next()) {
 	      String liik = rs.getString("liik").trim();
 	      String nimi = rs.getString("nimetus").trim();
+	      if(nimi.contains("REK ")) {
+	       grpsREK.add(liik);
+	      }
 	      Integer sort = rs.getInt("sort");
 	      sort = -100000 + sort;
 	      String sortt = -sort + "";
 	      while(sortt.length()<8) {
 	    	  sortt = "0" + sortt;
 	      }
-		  
 	        tm.put(liik,sortt  + "_" + Converter.enCodeEst(nimi));
 	    }
 	    rs.close();
 	    st.close();
 	    con.close();
-	    
   return tm;	   
 }
 
  private HashMap<String,String> grps = null; 
-
+ private HashSet<String> grpsREK = null; 
+ 
+ 
   public TreeMap getProdGroupsSecond() throws SQLException {
 	   Connection con = getNewConnection();
 	   
@@ -2754,6 +2759,15 @@ private HashSet<String> inTT = null;
 			e.printStackTrace();
 		}
 	  }
+	  if(grpsREK == null) {
+		  try {
+				this.getProdGroups();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			} 
+	  }
+	  
+	//  System.out.println("grpsREK " + grpsREK.toString());
 	  String bypass = getParent().getProps().getProperty("filter.bypassgroup");
 	  
       
@@ -2905,8 +2919,8 @@ private HashSet<String> inTT = null;
         }*/
         
         
-        	prod.setMaxDiscount(-1);
-        
+        prod.setMaxDiscount(-1);
+        prod.noOrder = true;
         
         prod.setPrice(rs.getDouble("price"));
         prodprices.put(prod.getID(), prod.getPrice());
@@ -2916,28 +2930,24 @@ private HashSet<String> inTT = null;
         	 prod.setEAN(ean.trim());
              eancodes.put( ean.trim(), prod.getID());
         }
-boolean noopt = false;
       String grupp = rs.getString("grupp");
-
       String grupp2 = rs.getString("grupp2");
       
-       if(grupp!=null && grupp.trim().length()>0){
-    	   
+       if(grupp!=null && grupp.trim().length()>0){    	   
          prod.setAgentGroup(grupp.trim());
          
          if(grps.get(grupp.trim()) != null) {
         	 String parent = grps.get(grupp.trim());
-        	 
-        	 if(bypass.equals(parent)) {
-        		 prod.noOrder = true;
-        	 }
-        	
         	 prod.setGroup(parent);
         	 prod.setGroupSecond(parent + grupp.trim());
-         }
          
-         if(grupp.trim().equals(noOPT)) {
-        	 noopt = true;
+         
+         if(this.grpsREK.contains(parent)) {
+        	 prod.noOrder = false;
+        	 prod.setOptAmountInUnits(1);
+        	 prod.setInCases(1);
+        	// System.out.println("opt " + prod.getID() );
+          }
          }
        }
 
@@ -2949,10 +2959,6 @@ boolean noopt = false;
       
         	  prod.setStock(-1);
           
-          if(!noopt) {
-               //  prod.setOptAmountInUnits(rs.getDouble("opt"));
-                // prod.setMinAmountInUnits(rs.getDouble("mini"));
-          }
 
           String unit = rs.getString("unit");
                if(unit!=null && unit.trim().length()>0){
@@ -2973,12 +2979,7 @@ boolean noopt = false;
     	   prod.setStatusTop("1");
        }
        
-       if(nimetus.startsWith("L") && nimetus.contains("P - ")) {
-    	  // prod.setStatusSellout("1");
-       }
-       
                if(partii.get(prod.getID()) != null) {
-            	 // prod.setPartii(partii.get(prod.getID())); 
             	  if(!usedProds.contains(prod.getID())) {
             	    usedProds.add(prod.getID());
             	  }
@@ -2988,6 +2989,7 @@ boolean noopt = false;
                Double vat = rs.getDouble("vat");
                prod.setVat(vat + "");
                prod.setNameSorting(sorting + nimetus);
+       
            if(usedProds.contains(prod.getID())) {    
               products.put(nimetus + prod.getID(), prod);
               prodHash.put(prod.getID(), prod);
@@ -3009,114 +3011,12 @@ boolean noopt = false;
    	}
    }
    rs.close();
-
-	StringBuffer sb3 = new StringBuffer();
-    rs = stmt.executeQuery("select BACKOFFICEID as id, NAME as nimi from  dbo.EPASAULE_REP_REASONS");
-   while(rs.next()){
-   	String id = rs.getString("id");
-   	String name = rs.getString("nimi");
-   	if(name != null && name.trim().length() > 0){
-   	      sb3.append( id+ ";" +Converter.enCodeEst(name.trim()) + "\n");	
-   	}
-   }
-   rs.close();
-   
-	StringBuffer sb2 = new StringBuffer();
-    rs = stmt.executeQuery("select inventlocationid  as id , name from EPASAULE_REGIONS");
-   while(rs.next()){
-   	String id = rs.getString("id");
-   	String name = rs.getString("name");
-   	if(name != null && name.trim().length() > 0){
-   	      sb2.append( id+ ";" +Converter.enCodeEst(name.trim()) + " " + id + "\n");	
-   	}
-   }
-   
-   StringBuffer sb30 = new StringBuffer();
-   rs = stmt.executeQuery("select backofficeid as id , MaxRepricingPercent as perc from epasaule_brands where MaxRepricingPercent > 0");
-  while(rs.next()){
-  	String id = rs.getString("id");
-  	Double name = rs.getDouble("perc");
-  	if(name != null && name > 0){
-  	      sb30.append( id+ ";" + name  + "\n");	
-  	}
-  }
-   
-   
-   
-  rs.close();
-  
-  StringBuffer sb0 = new StringBuffer();
-	
-  //sIIN TYLEB LÄBI HINNA MaxDisc arvutada ja edastada
-	String minP = "select a.promotionBackOfficeId as grupp ,a.productBackOfficeId as toode,  (case when b.regionBackofficeId = '24EWC' then '24N' else b.regionBackofficeId end) as ladu,ROUND(100 - [minPrice] * 100.0 / [maxPrice] , 2) AS disc   \r\n" + 
-			"    						from EPASAULE_PROMOTIONOBJECTS as a INNER JOIN EPASAULE_PROMO b ON a.promotionBackOfficeId = b.promotionBackOfficeId where minqty = 0 and minPrice != maxPrice and minPrice != 0 \r\n" + 
-			"    			    											group by a.promotionBackOfficeId,a.productBackOfficeId,(case when b.regionBackofficeId = '24EWC' then '24N' else b.regionBackofficeId end), ROUND(100 - [minPrice] * 100.0 / [maxPrice] , 2) \r\n" + 
-			"    			    											union all\r\n" + 
-			"    			    											select a.promotionBackOfficeId as custgr ,a.productBackOfficeId as prodid , (case when b.regionBackofficeId = '24EWC' then '24N' else b.regionBackofficeId end) as ladu , 100 AS disc \r\n" + 
-			"    			    							from EPASAULE_PROMOTIONOBJECTS as a INNER JOIN EPASAULE_PROMO b ON a.promotionBackOfficeId = b.promotionBackOfficeId where minqty = 0 and minPrice != maxPrice and minPrice = 0\r\n" + 
-			"    			    											group by a.promotionBackOfficeId,a.productBackOfficeId,(case when b.regionBackofficeId = '24EWC' then '24N' else b.regionBackofficeId end) \r\n" + 
-			"    			    											order by 1,2";
-	
-	minP = " select a.promotionBackOfficeId as grupp ,a.productBackOfficeId as toode,  (case when b.regionBackofficeId = '24EWC' then '24N' else b.regionBackofficeId end) as ladu," + 
-					" [maxPrice]  AS price from EPASAULE_PROMOTIONOBJECTS as a INNER JOIN EPASAULE_PROMO b ON a.promotionBackOfficeId = b.promotionBackOfficeId " + 
-			"	where minqty = 0 AND maxqty = 0  and minPrice != 0  and mandatory = 'N'" + 
-			"			group by a.promotionBackOfficeId,a.productBackOfficeId,(case when b.regionBackofficeId = '24EWC' then '24N' else b.regionBackofficeId end), [maxPrice] ";
-	
-	 rs = stmt.executeQuery(minP);
-
- 
- while(rs.next()){
-	String gr = rs.getString("grupp").trim();
-	String toode = rs.getString("toode").trim();
-	String ladu = rs.getString("ladu").trim();
-	Double discprice = rs.getDouble("price");
-
-	if(usedProds.contains(toode) && (Product)prodHash.get(toode) != null && discprice > 0) { 
-    Double priceNormal = ((Product)prodHash.get(toode)).getPrice();
-	try {
-    Double disc = 100 -( discprice / priceNormal )*100;
-    disc = BigDecimal.valueOf(disc)
-            .setScale(4, RoundingMode.HALF_UP)
-            .doubleValue();
-	sb0.append(gr+ ";" + toode + ";" + disc + ";" + ladu +"\n");
-	}catch(Exception e) {
-		System.out.println("viga: " + toode + " " + priceNormal + " " + discprice );
-	//	e.printStackTrace();
-	}
-	}
- }
-rs.close();
-if(sb0.length() > 0) {
-	Converter.saveFile("maxdiscounts.txt", sb0.toString());
-}
-//System.out.println("prodMaxDisc " + prodMaxDisc.toString());
-	
-
-
-  
   stmt.close();
   con.close();
  // System.out.println("REASON " + sb.toString());
   if(sb.length() > 0){
 	   Converter.saveFile("returnreason.txt", sb.toString());
   }
-  
-  if(sb3.length() > 0){
-	   Converter.saveFile("repricereason.txt", sb3.toString());
-  }
-  
-  if(sb2.length() > 0){
-	 //  Converter.saveFile("warehouse.txt", sb2.toString());
-   }
-    
-  
-  if(sb30.length() > 0){
-	   Converter.saveFile("reprgroups.txt", sb30.toString());
-   }
-      
-  
-
-	  
   
     } catch (Exception e){
       getParent().showError(e);

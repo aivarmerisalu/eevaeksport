@@ -4713,6 +4713,7 @@ if (getProps().getProperty("no.matrixagent") != null) {
         	String optam = "";
         	if(prod.getOptAmountInUnits() > 0 ){
         		optam = ":" + getNF().format(prod.getOptAmountInUnits());
+        		//System.out.println(prod.getID()+ " optam :" + optam );
         	}
         	String minam = "";
         	if(prod.getMinAmountInUnits() > 0 ){
